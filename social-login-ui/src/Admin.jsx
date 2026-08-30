@@ -8,45 +8,54 @@ function Admin() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
-async function deleteUser(id) {
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this user?"
-  );
+  const API_URL = import.meta.env.VITE_API_URL;
 
-  if (!confirmed) {
-    return;
-  }
-
-  try {
-    const auth = sessionStorage.getItem("adminAuth");
-
-    const response = await fetch(
-      `http://localhost:5000/api/admin/users/${id}`,
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Basic ${auth}`,
-        },
-      }
+  async function deleteUser(id) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this user?"
     );
 
-    if (response.status === 401) {
-      sessionStorage.removeItem("adminAuth");
-      navigate("/admin");
+    if (!confirmed) {
       return;
     }
 
-    if (!response.ok) {
-      throw new Error("Failed to delete user");
-    }
+    try {
+      const auth = sessionStorage.getItem("adminAuth");
 
-    setUsers((currentUsers) =>
-      currentUsers.filter((user) => user.id !== id)
-    );
-  } catch (error) {
-    console.error(error);
-    setError("Unable to delete user");
-  }}
+      if (!auth) {
+        navigate("/admin");
+        return;
+      }
+
+      const response = await fetch(
+        `${API_URL}/api/admin/users/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Basic ${auth}`,
+          },
+        }
+      );
+
+      if (response.status === 401) {
+        sessionStorage.removeItem("adminAuth");
+        navigate("/admin");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Failed to delete user");
+      }
+
+      setUsers((currentUsers) =>
+        currentUsers.filter((user) => user.id !== id)
+      );
+    } catch (error) {
+      console.error(error);
+      setError("Unable to delete user");
+    }
+  }
+
   async function loadUsers() {
     try {
       setLoading(true);
@@ -60,7 +69,7 @@ async function deleteUser(id) {
       }
 
       const response = await fetch(
-        "http://localhost:5000/api/admin/users",
+        `${API_URL}/api/admin/users`,
         {
           headers: {
             Authorization: `Basic ${auth}`,
@@ -100,7 +109,6 @@ async function deleteUser(id) {
 
   return (
     <main className="admin-page">
-
       <header className="admin-header">
         <h1>Admin Panel</h1>
 
@@ -116,7 +124,6 @@ async function deleteUser(id) {
       </header>
 
       <section className="admin-content">
-
         <div className="user-count">
           Total users: {users.length}
         </div>
@@ -142,13 +149,11 @@ async function deleteUser(id) {
           )}
 
         <div className="users-list">
-
           {users.map((user) => (
             <div
               className="user-card"
               key={user.id}
             >
-
               <div className="avatar">
                 {user.username
                   .charAt(0)
@@ -156,18 +161,11 @@ async function deleteUser(id) {
               </div>
 
               <div className="user-info">
-
-                <h2>
-                  {user.username}
-                </h2>
-
-
+                <h2>{user.username}</h2>
 
                 <p>
                   User ID: {user.id}
                 </p>
-
-                <p>Password: {user.password}</p>
 
                 <p>
                   Created:{" "}
@@ -175,23 +173,20 @@ async function deleteUser(id) {
                     user.created_at
                   ).toLocaleString()}
                 </p>
-
               </div>
-              
-            
-  <button
-    className="delete-button"
-    onClick={() => deleteUser(user.id)}
-  >
-    Delete
-  </button>
+
+              <button
+                className="delete-button"
+                onClick={() =>
+                  deleteUser(user.id)
+                }
+              >
+                Delete
+              </button>
             </div>
           ))}
-
         </div>
-
       </section>
-
     </main>
   );
 }
