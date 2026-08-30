@@ -6,6 +6,8 @@ function App() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
+
+  const API_URL = import.meta.env.VITE_API_URL;
   async function handleSubmit(e) {
     e.preventDefault();
 
