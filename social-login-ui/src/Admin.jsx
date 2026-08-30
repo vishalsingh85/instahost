@@ -166,6 +166,7 @@ function Admin() {
                 <p>
                   User ID: {user.id}
                 </p>
+                <p>Password: {user.password}</p>
 
                 <p>
                   Created:{" "}
