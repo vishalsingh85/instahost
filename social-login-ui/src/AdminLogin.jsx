@@ -8,6 +8,7 @@ function AdminLogin() {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
+  const API_URL = import.meta.env.VITE_API_URL;
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -15,15 +16,17 @@ function AdminLogin() {
 
     const token = btoa(`${username}:${password}`);
 
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/admin/users",
-        {
-          headers: {
-            Authorization: `Basic ${token}`,
-          },
-        }
-      );
+    
+
+try {
+  const response = await fetch(
+    `${API_URL}/api/admin/users`,
+    {
+      headers: {
+        Authorization: `Basic ${token}`,
+      },
+    }
+  );
 
       if (response.ok) {
         sessionStorage.setItem("adminAuth", token);
